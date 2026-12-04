@@ -31,6 +31,7 @@ class Menu
                         ['label' => 'Maps', 'url' => ['/map']],
                         ['label' => 'Terrain', 'url' => ['/map/terrain']],
                         ['label' => 'Tiles', 'url' => ['/map/tile']],
+                        ['label' => 'Foliage', 'url' => ['/map/foliage']],
                     ],
                 ],
                 [

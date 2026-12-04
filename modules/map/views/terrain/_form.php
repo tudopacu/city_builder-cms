@@ -1,5 +1,6 @@
 <?php
 
+use app\models\Foliage;
 use app\models\Map;
 use app\models\Tile;
 use yii\helpers\ArrayHelper;
@@ -26,6 +27,11 @@ use yii\widgets\ActiveForm;
     <?= $form->field($model, 'tile_id')->dropDownList(
         ArrayHelper::map(Tile::find()->all(), 'id', 'type'),
         ['prompt' => 'Select a Tile']
+    ) ?>
+
+    <?= $form->field($model, 'foliage_id')->dropDownList(
+        Foliage::getDropdownList(),
+        ['prompt' => 'No foliage']
     ) ?>
 
     <?= $form->field($model, 'x')->input('number') ?>

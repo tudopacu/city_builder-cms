@@ -19,6 +19,15 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'image_url')->textInput(['maxlength' => true]) ?>
 
+    <fieldset>
+        <legend>Atlas location</legend>
+        <p class="text-muted">Enter a point on land in decimal degrees. Its position determines the atlas region. Leave both blank to hide this map from the atlas.</p>
+        <?= $form->field($model, 'atlas_longitude')->input('number', ['step' => 'any', 'min' => -180, 'max' => 180]) ?>
+        <?= $form->field($model, 'atlas_latitude')->input('number', ['step' => 'any', 'min' => -90, 'max' => 90]) ?>
+        <?= $form->field($model, 'icon_url')->textInput(['maxlength' => true, 'placeholder' => '/images/maps/village-marker.png']) ?>
+        <?= Html::img($model->atlasIconUrl, ['width' => 64, 'alt' => 'Saved marker icon']) ?>
+    </fieldset>
+
     <?= $form->field($model, 'width')->input('number') ?>
 
     <?= $form->field($model, 'length')->input('number') ?>

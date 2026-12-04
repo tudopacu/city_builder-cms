@@ -42,6 +42,16 @@ $this->params['breadcrumbs'][] = $this->title;
                     return $model->tile->type ?? '(not set)';
                 },
             ],
+            [
+                'attribute' => 'foliage_id',
+                'format' => 'raw',
+                'value' => function ($model) {
+                    if (!$model->foliage) return '(not set)';
+                    $link = Html::a(Html::encode($model->foliage->name), ['/map/foliage/view', 'id' => $model->foliage_id]);
+                    if (!$model->foliage->image_url) return $link;
+                    return $link . ' ' . Html::img(IMAGE_BASE_URL . $model->foliage->image_url, ['style' => 'max-width:150px;max-height:150px;']);
+                },
+            ],
             'x',
             'y',
             'created_at',

@@ -24,6 +24,8 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'tile_id') ?>
 
+    <?= $form->field($model, 'foliage_id') ?>
+
     <?= $form->field($model, 'x') ?>
 
     <?= $form->field($model, 'y') ?>

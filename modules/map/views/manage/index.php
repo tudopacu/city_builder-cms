@@ -35,6 +35,11 @@ $this->params['breadcrumbs'][] = $this->title;
             ],
             'name',
             [
+                'label' => 'Atlas marker',
+                'format' => 'raw',
+                'value' => static fn (Map $model) => Html::img($model->atlasIconUrl, ['width' => 40, 'alt' => 'Atlas marker']),
+            ],
+            [
                 'attribute' => 'image_url',
                 'format' => 'raw',
                 'value' => function ($model) {

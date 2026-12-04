@@ -31,6 +31,13 @@ $this->params['breadcrumbs'][] = $this->title;
         'attributes' => [
             'id',
             'name',
+            'atlas_longitude',
+            'atlas_latitude',
+            [
+                'attribute' => 'icon_url',
+                'format' => 'raw',
+                'value' => Html::img($model->atlasIconUrl, ['width' => 64, 'alt' => 'Atlas marker']),
+            ],
             [
                 'attribute' => 'image_url',
                 'format' => 'raw',

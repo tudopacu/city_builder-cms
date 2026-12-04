@@ -8,6 +8,7 @@ namespace app\models;
  * @property int $id
  * @property int $map_id
  * @property int $tile_id
+ * @property int|null $foliage_id
  * @property int $x
  * @property int $y
  * @property int $created_at
@@ -15,6 +16,7 @@ namespace app\models;
  *
  * @property Map $maps
  * @property Tile $tile
+ * @property Foliage|null $foliage
  */
 class Terrain extends CoreModel
 {
@@ -34,12 +36,14 @@ class Terrain extends CoreModel
     public function rules()
     {
         return [
+            [['foliage_id'], 'default', 'value' => null],
             [['map_id', 'tile_id', 'x', 'y'], 'required'],
             [['created_at', 'updated_at'], 'safe'],
-            [['map_id', 'tile_id', 'x', 'y'], 'integer'],
+            [['map_id', 'tile_id', 'foliage_id', 'x', 'y'], 'integer'],
             [['map_id', 'x', 'y'], 'unique', 'targetAttribute' => ['map_id', 'x', 'y']],
             [['map_id'], 'exist', 'skipOnError' => true, 'targetClass' => Map::class, 'targetAttribute' => ['map_id' => 'id']],
             [['tile_id'], 'exist', 'skipOnError' => true, 'targetClass' => Tile::class, 'targetAttribute' => ['tile_id' => 'id']],
+            [['foliage_id'], 'exist', 'skipOnError' => true, 'targetClass' => Foliage::class, 'targetAttribute' => ['foliage_id' => 'id']],
         ];
     }
 
@@ -52,6 +56,7 @@ class Terrain extends CoreModel
             'id' => 'ID',
             'map_id' => 'Map',
             'tile_id' => 'Tile',
+            'foliage_id' => 'Foliage',
             'x' => 'X',
             'y' => 'Y',
             'created_at' => 'Created At',
@@ -77,6 +82,16 @@ class Terrain extends CoreModel
     public function getTile()
     {
         return $this->hasOne(Tile::class, ['id' => 'tile_id']);
+    }
+
+    /**
+     * Gets query for [[Foliage]].
+     *
+     * @return \yii\db\ActiveQuery|FoliageQuery
+     */
+    public function getFoliage()
+    {
+        return $this->hasOne(Foliage::class, ['id' => 'foliage_id']);
     }
 
     /**

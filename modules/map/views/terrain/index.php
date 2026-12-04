@@ -1,5 +1,6 @@
 <?php
 
+use app\models\Foliage;
 use app\models\Map;
 use app\models\Terrain;
 use app\models\Tile;
@@ -64,6 +65,21 @@ $this->params['breadcrumbs'][] = $this->title;
                     $searchModel->tile_id,
                     ArrayHelper::map(Tile::find()->orderBy('type')->all(), 'id', 'type'),
                     ['class' => 'form-control', 'prompt' => 'Select Tile']
+                ),
+            ],
+            [
+                'attribute' => 'foliage_id',
+                'format' => 'raw',
+                'value' => function($model) {
+                    return $model->foliage
+                        ? Html::a(Html::encode($model->foliage->name), ['/map/foliage/view', 'id' => $model->foliage_id])
+                        : '';
+                },
+                'filter' => Html::dropDownList(
+                    $searchModel->formName() . '[foliage_id]',
+                    $searchModel->foliage_id,
+                    Foliage::getDropdownList(),
+                    ['class' => 'form-control', 'prompt' => 'Select Foliage']
                 ),
             ],
             'x',

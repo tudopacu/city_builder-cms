@@ -17,7 +17,7 @@ class TerrainSearch extends Terrain
     public function rules()
     {
         return [
-            [['id', 'map_id', 'tile_id', 'x', 'y', 'created_at', 'updated_at'], 'integer'],
+            [['id', 'map_id', 'tile_id', 'foliage_id', 'x', 'y', 'created_at', 'updated_at'], 'integer'],
             [['created_at_range', 'updated_at_range'], 'safe'],
         ];
     }
@@ -60,6 +60,11 @@ class TerrainSearch extends Terrain
         // grid filtering conditions
         $query->andFilterWhere([
             'id' => $this->id,
+            'map_id' => $this->map_id,
+            'tile_id' => $this->tile_id,
+            'foliage_id' => $this->foliage_id,
+            'x' => $this->x,
+            'y' => $this->y,
         ]);
 
         if (!empty($this->created_at_range)) {
