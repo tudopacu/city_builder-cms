@@ -29,6 +29,7 @@ class Menu
                     'label' => 'Maps',
                     'items' => [
                         ['label' => 'Maps', 'url' => ['/map']],
+                        ['label' => 'Continent unlock ages', 'url' => ['/map/continent-unlock']],
                         ['label' => 'Terrain', 'url' => ['/map/terrain']],
                         ['label' => 'Tiles', 'url' => ['/map/tile']],
                         ['label' => 'Foliage', 'url' => ['/map/foliage']],

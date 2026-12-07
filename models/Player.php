@@ -10,6 +10,7 @@ use yii\db\Expression;
 /**
  * This is the model class for table "players".
  *
+ * @property int $age_id
  * @property int $id
  * @property string $username
  * @property string|null $email
@@ -55,6 +56,9 @@ class Player extends CoreModel
             [['status'], 'default', 'value' => 'active'],
             [['username', 'password'], 'required'],
             [['created_at', 'last_login_at'], 'safe'],
+            ['age_id', 'required'],
+            ['age_id', 'integer'],
+            ['age_id', 'exist', 'targetClass' => Age::class, 'targetAttribute' => 'id'],
             [['status'], 'string'],
             ['email', 'email'],
             [['username'], 'string', 'max' => 50],

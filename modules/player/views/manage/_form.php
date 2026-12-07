@@ -20,6 +20,8 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'email')->textInput(['maxlength' => true]) ?>
 
+    <?= $form->field($model, 'age_id')->dropDownList(\app\models\Age::getDropdownList())->label('Current age') ?>
+
     <?= $form->field($model, 'status')->dropDownList(Player::PLAYER_STATUS, ['prompt' => '']) ?>
 
     <div class="form-group">

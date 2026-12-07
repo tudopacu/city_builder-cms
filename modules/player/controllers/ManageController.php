@@ -21,6 +21,10 @@ class ManageController extends Controller
         return array_merge(
             parent::behaviors(),
             [
+                'access' => [
+                    'class' => \yii\filters\AccessControl::class,
+                    'rules' => [['allow' => true, 'roles' => ['@']]],
+                ],
                 'verbs' => [
                     'class' => VerbFilter::className(),
                     'actions' => [
