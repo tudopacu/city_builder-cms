@@ -20,7 +20,7 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'type')->dropDownList(Item::ITEM_TYPES, ['prompt' => 'Select Type']) ?>
 
-    <?= $form->field($model, 'icon_url')->textInput(['maxlength' => true]) ?>
+    <?= $form->field($model, 'image_url')->textInput(['maxlength' => true]) ?>
 
     <?= $form->field($model, 'is_tradeable')->checkbox() ?>
 

@@ -16,7 +16,20 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'level')->textInput() ?>
 
-    <?= $form->field($model, 'build_time_seconds')->textInput() ?>
+    <?= $form->field($model, 'build_time_seconds')->input('number', ['min' => 0, 'step' => 1]) ?>
+
+    <fieldset>
+        <legend>Level materials</legend>
+        <?= Html::error($model, 'materialCosts', ['class' => 'help-block']) ?>
+        <?php $costs = $model->materialCosts ?? $model->getSavedMaterialCosts(); ?>
+        <?php foreach (\app\models\Item::find()->select(['name', 'id'])->orderBy('name')->indexBy('id')->column() as $id => $name): ?>
+            <label>
+                <?= Html::encode($name) ?>
+                <?= Html::input('number', Html::getInputName($model, "materialCosts[$id]"), $costs[$id] ?? '',
+                    ['min' => 0, 'step' => 1, 'class' => 'form-control']) ?>
+            </label>
+        <?php endforeach; ?>
+    </fieldset>
 
     <?= $form->field($model, 'image_url')->textInput(['maxlength' => true]) ?>
 

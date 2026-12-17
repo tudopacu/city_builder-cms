@@ -1,0 +1,118 @@
+// =============================================================================
+// architecture.adl  -  city_builder-cms (ContentCMS)
+// =============================================================================
+// System view : /Users/tpascu/Personal/architecture.adl  (component ContentCMS)
+// Evidence    : this repo's working tree as of 2026-12-17 (has uncommitted changes).
+// Notation    : Acme-style ADL, see the system file for keywords.
+// =============================================================================
+
+System ContentCMS = {
+  Property framework = "Yii 2 basic app template (composer: yiisoft/yii2-app-basic), yiisoft/yii2 ~2.0.45";
+  Property php = "8.4 (Dockerfile: php:8.4-apache). AGENTS.md says 8.3. composer.json require allows php >=7.4.";
+  Property ui = "yiisoft/yii2-bootstrap5, rmrevin/yii2-fontawesome, kartik-v/yii2-date-range";
+  Property mail = "yiisoft/yii2-symfonymailer";
+  Property redis = "yiisoft/yii2-redis ~2.0.8";
+  Property tests = "Codeception 4 or 5 (codeception.yml, tests/). Run: vendor/bin/codecept run (AGENTS.md).";
+  Property owner = "Database schema: migrations/ (52 files, m250926_* to m261217_*). The Early Hominin Age seed set is m261217_000000 to m261217_000800.";
+  Property runtime = "Apache with DocumentRoot web/ (Dockerfile). Port 80 in the container, 8080 on the host.";
+  Property env = "DB_HOST, DB_NAME, DB_USER, DB_PASSWORD, REDIS_HOST, REDIS_PORT, REDIS_DATABASE, REDIS_PASSWORD, YII_ENV, YII_DEBUG, IMAGE_BASE_URL (set by infra)";
+
+  Component WebEntry = {
+    Property files = "web/index.php, config/web.php, controllers/ (app-level controllers)";
+    Port http;
+  };
+
+  Component Modules = {
+    Property registered = "config/web.php: user, player, map, building, news, item, redis, road, age";
+    Property folders = "modules/<name>/ each with controllers/ and views/";
+    Port admin;
+  };
+
+  Component Models = {
+    Property path = "models/ (82 files)";
+    Property entities = "Age, Building, BuildingCategory, BuildingConstructionCost, BuildingLevel, BuildingProduction, BuildingWorker, ContinentUnlock, Foliage, Intersection, Item, ItemRecipe, ItemRecipeInput, Map, News, Player, PlayerBuilding, PlayerBuildingProduction, PlayerInventory, PlayerInventoryItem, RedisKey, Research, ResearchAdditionalCost, Road, RoadType, Terrain, Tile, User";
+    Property companions = "Query and Search classes for most entities. Also CoreModel (base class), ContactForm and LoginForm.";
+  };
+
+  Component Migrations = {
+    Property path = "migrations/ (52 files)";
+    Property era1 = "m261107_140000 (population on building levels), m261111_000000 to 000200 (ages, age_id on buildings/items/road types, sort order), m261123 (foliages, foliage_id on terrains), m261204 (atlas location on maps), m261206 (continent unlock ages), m261207_000000 to 000200 (grass and water tiles, default island), m261217_000000 to 000800 (research tables, Early Hominin catalog, research pricing in materials, building art, storage pit, timed upgrades, item icons)";
+    Property assetPaths = "m261217_000200 and 000100 use /images/buildings/lean_to.png and casa.png. m261217_000500 and 000600 use /images/buildings/early_hominin/. m261217_000800 uses /images/items/early_hominin/. These files live in city_builder-static (see its Drift).";
+    Property run = "Infra runs 'php yii migrate --interactive=0' as the migration step on deploy.";
+    Port sqlOwner;
+  };
+
+  Component Console = {
+    Property path = "commands/HelloController.php (the only console controller)";
+  };
+
+  Component Config = {
+    Property files = "config/db.php, config/redis.php, config/web.php, config/params.php, config/console.php, config/test.php, config/test_db.php, config/__autocomplete.php";
+    Property db = "DSN from DB_HOST and DB_NAME; user and password from DB_USER and DB_PASSWORD (getenv).";
+    Property redis = "REDIS_HOST, REDIS_PORT, REDIS_DATABASE, REDIS_PASSWORD (getenv).";
+  };
+
+  Component Legacy = {
+    Property files = "k8s/deployment.yaml (local registry, php-fpm on 9000), Vagrantfile, vagrant/, docker-compose.yml, service.yaml, deployment.yaml, pipline.txt";
+    Property note = "Template and earlier-setup artifacts. Not the production path. Not all were read.";
+  };
+
+  // ---------------------------------------------------------------------------
+  // Connectors
+  // ---------------------------------------------------------------------------
+
+  Connector StaffBrowser = {
+    Property protocol = "HTTP (browser to Apache)";
+    Role client;     // staff
+    Role server;     // WebEntry.http
+  };
+
+  Connector CMSToMySQL = {
+    Property protocol = "PDO MySQL";
+    Role client;     // Migrations.sqlOwner
+    Role server;     // MySQL (sqlForCMS)
+  };
+
+  Connector CMSToRedis = {
+    Property protocol = "Yii2 redis";
+    Role client;     // Config
+    Role server;     // Redis (cacheForCMS)
+  };
+
+  Attachments {
+    WebEntry.http to StaffBrowser.server;
+    Modules.admin to StaffBrowser.server;
+  };
+
+  // ---------------------------------------------------------------------------
+  // Deployment
+  // ---------------------------------------------------------------------------
+
+  Property image = "Dockerfile: php:8.4-apache. Enables mod_rewrite and AllowOverride All, DocumentRoot web/. LimitRequestFieldSize 65536. Installs gd (freetype, jpeg), intl, pdo_mysql, zip. COPY . /var/www/html (the whole repo). Creates runtime/ and web/assets/ with mode 775. EXPOSE 80.";
+  Property ci = ".github/workflows/deploy.yml, on push to master, self-hosted runner: composer install --no-dev on the runner, build and push ghcr.io/tudopacu/city_builder-cms:<sha>, then repository_dispatch 'update-image' (app yii2-cms) to city_builder-infrastructure.";
+  Property productionValues = "Infra yii2-cms.yaml sets YII_ENV=dev, YII_DEBUG=1, COOKIE_VALIDATION_KEY (a placeholder string) and IMAGE_BASE_URL=http://citybuilder.home.ro:8084/html. Not production settings.";
+
+  // ---------------------------------------------------------------------------
+  // Drift
+  // ---------------------------------------------------------------------------
+
+  Drift CmsDrift = {
+    Property cookieKey = "config/web.php hard-codes request.cookieValidationKey as a literal. Move it to an environment secret and rotate it. Infra's COOKIE_VALIDATION_KEY placeholder is not what web.php reads.";
+    Property devSettings = "The deployed values run YII_ENV=dev and YII_DEBUG=1.";
+    Property phpVersion = "AGENTS.md says PHP 8.3. Dockerfile uses php:8.4-apache.";
+    Property servicesFolder = "AGENTS.md says domain logic lives in cms/services/. No services/ folder exists. Logic sits in modules and models.";
+    Property dockerignore = "No .dockerignore. COPY . in the Dockerfile puts tests/, k8s/, vagrant/, Vagrantfile, deployment.yaml, service.yaml, pipline.txt, runtime/ and the CI checkout's .git into the image. They are outside DocumentRoot, so not served, but they bloat the image. Add a .dockerignore.";
+    Property missingAssets = "m261217_000800 points item icons at /images/items/early_hominin/, which does not exist in city_builder-static. The building art these migrations use is untracked there.";
+    Property modelTypo = "models/PlayerBuilgingQuery.php has a misspelt name (Building). Rename it when the next change touches that area.";
+    Property readme = "README.md is the stock Yii2 template text, not game documentation.";
+  };
+
+  // ---------------------------------------------------------------------------
+  // Constraints
+  // ---------------------------------------------------------------------------
+
+  Constraint SchemaOwner = "Every schema change is a new migration in migrations/. Other repos mirror the schema in code and never add migrations.";
+  Constraint ThinControllers = "Keep controllers thin. Balance and calculation logic belongs in services (AGENTS.md).";
+  Constraint Style = "PSR-12 (AGENTS.md).";
+  Constraint Secrets = "Database and Redis credentials come from the environment only. Do not add literal secrets to config files.";
+  Constraint AssetsFirst = "A migration that sets an image path ships after the image is committed to city_builder-static.";

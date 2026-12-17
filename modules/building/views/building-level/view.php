@@ -32,7 +32,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'id',
             'building_id',
             'level',
-            'build_time_seconds:datetime',
+            'build_time_seconds:integer',
             [
                 'attribute' => 'image_url',
                 'format' => 'raw',

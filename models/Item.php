@@ -12,7 +12,7 @@ use Yii;
  * @property string $name
  * @property string|null $description
  * @property string $type
- * @property string|null $icon_url
+ * @property string|null $image_url
  * @property bool $is_tradeable
  * @property string|null $created_at
  * @property string|null $updated_at
@@ -45,13 +45,15 @@ class Item extends CoreModel
     public function rules()
     {
         return [
-            [['icon_url', 'description', 'updated_at'], 'default', 'value' => null],
+            [['image_url', 'description', 'updated_at'], 'default', 'value' => null],
+            ['name', 'trim'],
             [['name', 'type', 'age_id'], 'required'],
+            ['name', 'match', 'pattern' => '/^knowledge$/iu', 'not' => true, 'message' => 'Choose a material other than the retired research currency.'],
             [['age_id'], 'integer'],
             [['description'], 'string'],
             [['is_tradeable'], 'boolean'],
             [['created_at', 'updated_at'], 'safe'],
-            [['name', 'icon_url'], 'string', 'max' => 255],
+            [['name', 'image_url'], 'string', 'max' => 255],
             [['type'], 'string', 'max' => 50],
             [['type'], 'in', 'range' => array_keys(self::ITEM_TYPES)],
             [['age_id'], 'exist', 'skipOnError' => true, 'targetClass' => Age::class, 'targetAttribute' => ['age_id' => 'id']],
@@ -68,7 +70,7 @@ class Item extends CoreModel
             'name' => 'Name',
             'description' => 'Description',
             'type' => 'Type',
-            'icon_url' => 'Icon URL',
+            'image_url' => 'Image URL',
             'is_tradeable' => 'Is Tradeable',
             'age_id' => 'Age',
             'created_at' => 'Created At',

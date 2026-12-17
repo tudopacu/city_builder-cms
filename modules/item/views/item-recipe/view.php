@@ -38,8 +38,8 @@ $this->params['breadcrumbs'][] = $this->title;
                     if (!$model->item) return $model->item_id;
                     $item = $model->item;
                     $name = Html::a(Html::encode($item->name), ['/item/manage/view', 'id' => $item->id]);
-                    if (!$item->icon_url) return $name;
-                    $fullUrl = IMAGE_BASE_URL . $item->icon_url;
+                    if (!$item->image_url) return $name;
+                    $fullUrl = IMAGE_BASE_URL . $item->image_url;
                     return $name . ' ' . Html::a(Html::img($fullUrl, ['style' => 'max-width:50px;max-height:50px;']), $fullUrl);
                 },
             ],
@@ -59,8 +59,8 @@ $this->params['breadcrumbs'][] = $this->title;
                 }
                 $item = $input->inputItem;
                 $label = Html::encode($item->name);
-                if ($item->icon_url) {
-                    $fullUrl = IMAGE_BASE_URL . $item->icon_url;
+                if ($item->image_url) {
+                    $fullUrl = IMAGE_BASE_URL . $item->image_url;
                     $label .= ' ' . Html::a(Html::img($fullUrl, ['style' => 'max-width:30px;max-height:30px;']), $fullUrl);
                 }
                 return ['label' => $label, 'value' => $input->quantity, 'encodeLabel' => false];

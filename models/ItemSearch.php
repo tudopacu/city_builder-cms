@@ -18,7 +18,7 @@ class ItemSearch extends Item
     {
         return [
             [['id', 'age_id'], 'integer'],
-            [['name', 'description', 'type', 'icon_url', 'created_at_range', 'updated_at_range', 'created_at', 'updated_at'], 'safe'],
+            [['name', 'description', 'type', 'image_url', 'created_at_range', 'updated_at_range', 'created_at', 'updated_at'], 'safe'],
             [['is_tradeable'], 'boolean'],
         ];
     }
@@ -82,7 +82,7 @@ class ItemSearch extends Item
         $query->andFilterWhere(['like', 'name', $this->name])
             ->andFilterWhere(['like', 'description', $this->description])
             ->andFilterWhere(['like', 'type', $this->type])
-            ->andFilterWhere(['like', 'icon_url', $this->icon_url]);
+            ->andFilterWhere(['like', 'image_url', $this->image_url]);
 
         return $dataProvider;
     }

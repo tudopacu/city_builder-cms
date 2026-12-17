@@ -63,6 +63,7 @@ class Menu
                     ],
                 ],
                 ['label' => 'Ages', 'url' => ['/age']],
+                ['label' => 'Research', 'url' => ['/age/research']],
                 ['label' => 'Redis', 'url' => ['/redis']],
             ];
         }

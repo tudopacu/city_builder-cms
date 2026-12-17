@@ -21,9 +21,9 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'description')->textarea(['rows' => 6]) ?>
 
-    <?= $form->field($model, 'width')->input('number') ?>
+    <?= $form->field($model, 'width')->input('number', ['min' => 2]) ?>
 
-    <?= $form->field($model, 'length')->input('number') ?>
+    <?= $form->field($model, 'length')->input('number', ['min' => 2]) ?>
 
     <?= $form->field($model, 'building_category_id')->dropDownList(
         ArrayHelper::map(BuildingCategory::find()->all(), 'id', 'name'),
