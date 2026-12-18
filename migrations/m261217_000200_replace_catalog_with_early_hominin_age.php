@@ -3,56 +3,93 @@
 use yii\db\Migration;
 use yii\db\Query;
 
-/** Replace the game catalog and restart the player economy with the first age. */
+/** Seed the final first-age catalog on a fresh installation. */
 class m261217_000200_replace_catalog_with_early_hominin_age extends Migration
 {
-    // Foreign-key order. Player research and intersections are handled separately.
-    private const PLAYER_TABLES = [
-        'player_inventory_items', 'player_inventories', 'player_building_productions', 'player_buildings',
-    ];
-    private const CATALOG_TABLES = [
-        'building_workers', 'building_construction_costs', 'building_productions',
-        'item_recipe_inputs', 'item_recipes', 'building_levels', 'buildings', 'items',
-    ];
+    private const ITEM_ART = '/images/items/early_hominin/';
+    private const BUILDING_ART = '/images/buildings/early_hominin/';
 
     private const RESOURCES = [
-        'Branches' => ['raw', 'Wood from bushes and fallen trees for shelters, tools and firewood.'],
-        'Cobbles' => ['raw', 'Riverbed and outcrop stones for construction and knapping.'],
-        'Wild Berries' => ['raw', 'Fast-spoiling, low-nutrition food gathered from forage patches.'],
-        'Carcass' => ['raw', 'A whole animal recovered from hunting or scavenging grounds.'],
-        'Raw Meat' => ['raw', 'Meat cut from a carcass for cooking or drying.'],
-        'Raw Hides' => ['raw', 'Untreated skins from the butchery station.'],
-        'Bone & Antler' => ['raw', 'Butchery byproducts used to brace shelters.'],
-        'Red Ochre' => ['raw', 'Iron-rich clay gathered for pigment.'],
-        'Sharp Flakes' => ['compound', 'Knapped cutting tools. Design effect: 25% faster gathering.'],
-        'Handaxes' => ['compound', 'Shaped stone tools. Design effect: 50% faster construction and butchery.'],
-        'Cooked Meat' => ['compound', 'Fire-cooked food with double the calories and half the spoilage of raw meat.'],
-        'Dried Meat' => ['compound', 'Preserved meat for travel and winter.'],
-        'Cured Hides' => ['compound', 'Treated hides for shelter insulation.'],
-        'Ochre Pigment' => ['compound', 'Ground ochre for cultural work and ritual painting.'],
-        'Knowledge' => ['raw', 'Experience shared by the band and spent on research.'],
+        'Branches' => ['raw', 'branches', 'Wood from bushes and fallen trees for shelters, tools and firewood.'],
+        'Cobbles' => ['raw', 'cobbles', 'Riverbed and outcrop stones for construction and knapping.'],
+        'Wild Berries' => ['raw', 'wild_berries', 'Fast-spoiling, low-nutrition food gathered from forage patches.'],
+        'Carcass' => ['raw', 'carcass', 'A whole animal recovered from hunting or scavenging grounds.'],
+        'Raw Meat' => ['raw', 'raw_meat', 'Meat cut from a carcass for cooking or drying.'],
+        'Raw Hides' => ['raw', 'raw_hides', 'Untreated skins from the butchery station.'],
+        'Bone & Antler' => ['raw', 'bone_and_antler', 'Butchery byproducts used to brace shelters.'],
+        'Red Ochre' => ['raw', 'red_ochre', 'Iron-rich clay gathered for pigment.'],
+        'Sharp Flakes' => ['compound', 'sharp_flakes', 'Knapped cutting tools. Design effect: 25% faster gathering.'],
+        'Handaxes' => ['compound', 'handaxes', 'Shaped stone tools. Design effect: 50% faster construction and butchery.'],
+        'Cooked Meat' => ['compound', 'cooked_meat', 'Fire-cooked food with double the calories and half the spoilage of raw meat.'],
+        'Dried Meat' => ['compound', 'dried_meat', 'Preserved meat for travel and winter.'],
+        'Cured Hides' => ['compound', 'cured_hides', 'Treated hides for shelter insulation.'],
+        'Ochre Pigment' => ['compound', 'ochre_pigment', 'Ground ochre for cultural work and ritual painting.'],
     ];
 
-    // Each line evolves in place. The numeric values are housing and storage capacity.
-    private const LINES = [
-        [
-            ['Brush Windbreak', 3, 200, 'A sleeping nest of branches anchored with river stones that provides low warmth.'],
-            ['Oval Brush Hut', 6, 300, 'A weatherproof oval shelter braced with bone and covered in cured hides for high warmth and 10% faster rest recovery.'],
-        ], [
-            ['Foraging Camp', 0, 0, 'A gathering site for berries, branches and river stones.'],
-            ['Riverbed Platform', 0, 0, 'A raised deck for gathering berries and cobbles without the mud movement penalty.'],
-        ], [
-            ['Open Campfire', 0, 0, 'A communal fire for cooking and protection from predators with a 15% morale aura.'],
-            ['Stone-Ringed Hearth', 0, 0, 'A sheltered stone hearth that uses less fuel, yields more cooked meat and has a 30% morale aura.'],
-        ], [
-            ['Knapping Circle', 0, 0, 'An open clearing for striking sharp flakes from river cobbles.'],
-            ['Handaxe Workshop', 0, 0, 'Anvils and bracing logs for shaping symmetrical handaxes.'],
-        ], [
-            ['Butchery Station', 0, 0, 'A carcass-processing site for meat, hides, bone and antler.'],
-            ['Drying Rack & Tanning Pit', 0, 0, 'Wooden frames for stretching hides and preserving meat.'],
-        ], [
-            ['Ochre Grinding Stone', 0, 0, 'A stone slab for grinding red clay into pigment.'],
-            ['Ritual Painting Shelter', 0, 0, 'A decorated overhang for preparing pigment and sharing symbolic designs with a 20% morale aura.'],
+    // Each level specifies its name, sprite, housing and storage capacity.
+    private const BUILDINGS = [
+        'Brush Windbreak' => [
+            'category' => 'Housing',
+            'description' => 'A sleeping nest of branches anchored with river stones that provides low warmth.'
+                . ' Upgrades to Oval Brush Hut. A weatherproof oval shelter braced with bone and covered in cured hides for high warmth and 10% faster rest recovery.',
+            'levels' => [
+                ['Brush Windbreak', 'brush_windbreak', 3, 0],
+                ['Oval Brush Hut', 'oval_brush_hut', 6, 0],
+            ],
+        ],
+        'Foraging Camp' => [
+            'category' => 'Production',
+            'description' => 'A gathering site for berries, branches and river stones.'
+                . ' Upgrades to Riverbed Platform. A raised deck for gathering berries and cobbles without the mud movement penalty.',
+            'levels' => [
+                ['Foraging Camp', 'foraging_camp', 0, 0],
+                ['Riverbed Platform', 'riverbed_platform', 0, 0],
+            ],
+        ],
+        'Open Campfire' => [
+            'category' => 'Production',
+            'description' => 'A communal fire for cooking and protection from predators with a 15% morale aura.'
+                . ' Upgrades to Stone-Ringed Hearth. A sheltered stone hearth that uses less fuel, yields more cooked meat and has a 30% morale aura.',
+            'levels' => [
+                ['Open Campfire', 'open_campfire', 0, 0],
+                ['Stone-Ringed Hearth', 'stone_ringed_hearth', 0, 0],
+            ],
+        ],
+        'Knapping Circle' => [
+            'category' => 'Production',
+            'description' => 'An open clearing for striking sharp flakes from river cobbles.'
+                . ' Upgrades to Handaxe Workshop. Anvils and bracing logs for shaping symmetrical handaxes.',
+            'levels' => [
+                ['Knapping Circle', 'knapping_circle', 0, 0],
+                ['Handaxe Workshop', 'handaxe_workshop', 0, 0],
+            ],
+        ],
+        'Butchery Station' => [
+            'category' => 'Production',
+            'description' => 'A carcass-processing site for meat, hides, bone and antler.'
+                . ' Upgrades to Drying Rack & Tanning Pit. Wooden frames for stretching hides and preserving meat.',
+            'levels' => [
+                ['Butchery Station', 'butchery_station', 0, 0],
+                ['Drying Rack & Tanning Pit', 'drying_rack_tanning_pit', 0, 0],
+            ],
+        ],
+        'Ochre Grinding Stone' => [
+            'category' => 'Production',
+            'description' => 'A stone slab for grinding red clay into pigment.'
+                . ' Upgrades to Ritual Painting Shelter. A decorated overhang for preparing pigment and sharing symbolic designs with a 20% morale aura.',
+            'levels' => [
+                ['Ochre Grinding Stone', 'ochre_grinding_stone', 0, 0],
+                ['Ritual Painting Shelter', 'ritual_painting_shelter', 0, 0],
+            ],
+        ],
+        'Storage Pit' => [
+            'category' => 'Storage',
+            'description' => 'An earthen cache for gathered goods. Lining and covering the pit increase its capacity.',
+            'levels' => [
+                ['Storage Pit', 'storage_pit', 0, 20],
+                ['Lined Storage Pit', 'lined_storage_pit', 0, 30],
+                ['Covered Storage Pit', 'covered_storage_pit', 0, 40],
+            ],
         ],
     ];
 
@@ -69,174 +106,131 @@ class m261217_000200_replace_catalog_with_early_hominin_age extends Migration
         'Drying Rack & Tanning Pit' => ['Branches' => 8, 'Handaxes' => 2],
         'Ochre Grinding Stone' => ['Cobbles' => 6, 'Branches' => 2],
         'Ritual Painting Shelter' => ['Branches' => 10, 'Cobbles' => 6, 'Cured Hides' => 2],
+        'Lined Storage Pit' => ['Cobbles' => 6, 'Sharp Flakes' => 2],
+        'Covered Storage Pit' => ['Branches' => 8, 'Sharp Flakes' => 3],
     ];
 
-    // Output per minute and recipe inputs. The building-specific tables in the
-    // design give hearth fuel and drying yields where the resource summary differs.
+    // Production IDs are shared across levels of a building. Each level sets its yield and inputs.
     private const OUTPUTS = [
         'Foraging Camp' => [
-            'Branches' => [3, []], 'Cobbles' => [2, []], 'Wild Berries' => [3, []],
-            'Carcass' => [1, []], 'Red Ochre' => [1, []], 'Knowledge' => [3, []],
+            1 => ['Branches', 3, []],
+            2 => ['Cobbles', 2, []],
+            3 => ['Wild Berries', 3, []],
+            4 => ['Carcass', 1, []],
+            5 => ['Red Ochre', 1, []],
         ],
         'Riverbed Platform' => [
-            'Branches' => [3, []], 'Cobbles' => [3, []], 'Wild Berries' => [5, []],
-            'Carcass' => [1, []], 'Red Ochre' => [1, []], 'Knowledge' => [3, []],
+            1 => ['Branches', 3, []],
+            2 => ['Cobbles', 3, []],
+            3 => ['Wild Berries', 5, []],
+            4 => ['Carcass', 1, []],
+            5 => ['Red Ochre', 1, []],
         ],
-        'Open Campfire' => ['Cooked Meat' => [2, ['Branches' => 2, 'Raw Meat' => 2]]],
-        'Stone-Ringed Hearth' => ['Cooked Meat' => [3, ['Branches' => 1, 'Raw Meat' => 2]]],
-        'Knapping Circle' => ['Sharp Flakes' => [1, ['Cobbles' => 2]]],
+        'Open Campfire' => [
+            7 => ['Cooked Meat', 2, ['Branches' => 2, 'Raw Meat' => 2]],
+        ],
+        'Stone-Ringed Hearth' => [
+            7 => ['Cooked Meat', 3, ['Branches' => 1, 'Raw Meat' => 2]],
+        ],
+        'Knapping Circle' => [
+            8 => ['Sharp Flakes', 1, ['Cobbles' => 2]],
+        ],
         'Handaxe Workshop' => [
-            'Sharp Flakes' => [1, ['Cobbles' => 2]], 'Handaxes' => [1, ['Cobbles' => 2, 'Branches' => 1]],
+            8 => ['Sharp Flakes', 1, ['Cobbles' => 2]],
+            9 => ['Handaxes', 1, ['Cobbles' => 2, 'Branches' => 1]],
         ],
         'Butchery Station' => [
-            'Raw Meat' => [2, ['Carcass' => 1]], 'Raw Hides' => [1, ['Carcass' => 1]],
-            'Bone & Antler' => [1, ['Carcass' => 1]],
+            10 => ['Raw Meat', 2, ['Carcass' => 1]],
+            11 => ['Raw Hides', 1, ['Carcass' => 1]],
+            12 => ['Bone & Antler', 1, ['Carcass' => 1]],
         ],
         'Drying Rack & Tanning Pit' => [
-            'Raw Meat' => [2, ['Carcass' => 1]], 'Raw Hides' => [1, ['Carcass' => 1]],
-            'Bone & Antler' => [1, ['Carcass' => 1]], 'Dried Meat' => [2, ['Raw Meat' => 2]],
-            'Cured Hides' => [1, ['Raw Hides' => 1, 'Branches' => 1]],
+            10 => ['Raw Meat', 2, ['Carcass' => 1]],
+            11 => ['Raw Hides', 1, ['Carcass' => 1]],
+            12 => ['Bone & Antler', 1, ['Carcass' => 1]],
+            13 => ['Dried Meat', 2, ['Raw Meat' => 2]],
+            14 => ['Cured Hides', 1, ['Raw Hides' => 1, 'Branches' => 1]],
         ],
-        'Ochre Grinding Stone' => ['Ochre Pigment' => [1, ['Red Ochre' => 2, 'Cobbles' => 1]], 'Knowledge' => [5, []]],
-        'Ritual Painting Shelter' => ['Ochre Pigment' => [2, ['Red Ochre' => 2, 'Cobbles' => 1]], 'Knowledge' => [12, []]],
+        'Ochre Grinding Stone' => [
+            15 => ['Ochre Pigment', 1, ['Red Ochre' => 2, 'Cobbles' => 1]],
+        ],
+        'Ritual Painting Shelter' => [
+            15 => ['Ochre Pigment', 2, ['Red Ochre' => 2, 'Cobbles' => 1]],
+        ],
     ];
 
-    // name, parent, branch slot, Knowledge, reward. Prices for split rewards
-    // add up to the published technology price. The final has no item or level.
+    // Name, parent, branch slot, duration in seconds, reward and material prices (primary cost first).
     private const RESEARCH = [
-        ['Stone Flaking', null, 1, 10, 'Knapping Circle'],
-        ['Flake Knapping', 'Stone Flaking', 1, 5, 'Sharp Flakes'],
-        ['Fire Control', 'Stone Flaking', 2, 14, 'Open Campfire'],
-        ['Hearth Cooking', 'Fire Control', 1, 6, 'Cooked Meat'],
-        ['Stone Architecture', 'Fire Control', 2, 40, 'Stone-Ringed Hearth'],
-        ['Scavenging Tactics', 'Flake Knapping', 1, 9, 'Butchery Station'],
-        ['Carcass Tracking', 'Scavenging Tactics', 1, 6, 'Carcass'],
-        ['Meat Dressing', 'Carcass Tracking', 1, 8, 'Raw Meat'],
-        ['Hide Removal', 'Meat Dressing', 1, 6, 'Raw Hides'],
-        ['Bone Recovery', 'Meat Dressing', 2, 6, 'Bone & Antler'],
-        ['Symmetrical Tools', 'Bone Recovery', 1, 40, 'Handaxe Workshop'],
-        ['Bifacial Knapping', 'Symmetrical Tools', 1, 20, 'Handaxes'],
-        ['Woodworking', 'Bifacial Knapping', 1, 90, 'Riverbed Platform'],
-        ['Hide-Working', 'Hide Removal', 1, 20, 'Drying Rack & Tanning Pit'],
-        ['Hide Curing', 'Hide-Working', 1, 15, 'Cured Hides'],
-        ['Meat Drying', 'Hide-Working', 2, 15, 'Dried Meat'],
-        ['Insulated Shelters', 'Hide Curing', 1, 15, 'Oval Brush Hut'],
-        ['Pigment Discovery', 'Insulated Shelters', 1, 32, 'Ochre Grinding Stone'],
-        ['Ochre Prospecting', 'Pigment Discovery', 1, 31, 'Red Ochre'],
-        ['Pigment Grinding', 'Ochre Prospecting', 1, 32, 'Ochre Pigment'],
-        ['Ritual Painting', 'Pigment Grinding', 1, 50, 'Ritual Painting Shelter'],
-        ['Symbolic Thought', null, null, 100, null],
+        ['Stone Flaking', null, 1, 20, 'Knapping Circle', ['Cobbles' => 6, 'Branches' => 2]],
+        ['Flake Knapping', 'Stone Flaking', 1, 10, 'Sharp Flakes', ['Cobbles' => 5, 'Branches' => 2]],
+        ['Fire Control', 'Stone Flaking', 2, 28, 'Open Campfire', ['Branches' => 7, 'Cobbles' => 2]],
+        ['Hearth Cooking', 'Fire Control', 1, 12, 'Cooked Meat', ['Wild Berries' => 8, 'Branches' => 4]],
+        ['Stone Architecture', 'Fire Control', 2, 80, 'Stone-Ringed Hearth', ['Cobbles' => 15, 'Branches' => 4]],
+        ['Scavenging Tactics', 'Flake Knapping', 1, 18, 'Butchery Station', ['Sharp Flakes' => 4, 'Wild Berries' => 5]],
+        ['Carcass Tracking', 'Scavenging Tactics', 1, 12, 'Carcass', ['Wild Berries' => 7, 'Sharp Flakes' => 3]],
+        ['Meat Dressing', 'Carcass Tracking', 1, 16, 'Raw Meat', ['Carcass' => 8, 'Sharp Flakes' => 4]],
+        ['Hide Removal', 'Meat Dressing', 1, 12, 'Raw Hides', ['Carcass' => 10, 'Sharp Flakes' => 5]],
+        ['Bone Recovery', 'Meat Dressing', 2, 12, 'Bone & Antler', ['Carcass' => 12, 'Sharp Flakes' => 4]],
+        ['Symmetrical Tools', 'Bone Recovery', 1, 80, 'Handaxe Workshop', ['Bone & Antler' => 12, 'Cobbles' => 5, 'Sharp Flakes' => 3]],
+        ['Bifacial Knapping', 'Symmetrical Tools', 1, 40, 'Handaxes', ['Bone & Antler' => 15, 'Cobbles' => 5, 'Sharp Flakes' => 5]],
+        ['Woodworking', 'Bifacial Knapping', 1, 180, 'Riverbed Platform', ['Handaxes' => 30, 'Bone & Antler' => 14, 'Branches' => 9]],
+        ['Hide-Working', 'Hide Removal', 1, 40, 'Drying Rack & Tanning Pit', ['Raw Hides' => 10, 'Carcass' => 11, 'Sharp Flakes' => 5]],
+        ['Hide Curing', 'Hide-Working', 1, 30, 'Cured Hides', ['Raw Hides' => 14, 'Branches' => 5]],
+        ['Meat Drying', 'Hide-Working', 2, 30, 'Dried Meat', ['Raw Meat' => 25, 'Branches' => 5]],
+        ['Insulated Shelters', 'Hide Curing', 1, 30, 'Oval Brush Hut', ['Raw Hides' => 12, 'Branches' => 3, 'Sharp Flakes' => 5]],
+        ['Pigment Discovery', 'Insulated Shelters', 1, 64, 'Ochre Grinding Stone', ['Cobbles' => 1, 'Wild Berries' => 9]],
+        ['Ochre Prospecting', 'Pigment Discovery', 1, 62, 'Red Ochre', ['Wild Berries' => 12, 'Raw Meat' => 16, 'Sharp Flakes' => 3]],
+        ['Pigment Grinding', 'Ochre Prospecting', 1, 64, 'Ochre Pigment', ['Red Ochre' => 26, 'Cobbles' => 2, 'Raw Hides' => 5]],
+        ['Ritual Painting', 'Pigment Grinding', 1, 100, 'Ritual Painting Shelter', ['Ochre Pigment' => 26, 'Red Ochre' => 15]],
+        ['Symbolic Thought', null, null, 200, null, ['Ochre Pigment' => 14, 'Cooked Meat' => 40, 'Dried Meat' => 40, 'Cured Hides' => 40, 'Handaxes' => 11]],
+        ['Pit Lining', 'Flake Knapping', 2, 60, 'Lined Storage Pit', ['Cobbles' => 5, 'Sharp Flakes' => 2]],
+        ['Cache Covering', 'Pit Lining', 1, 90, 'Covered Storage Pit', ['Branches' => 7, 'Sharp Flakes' => 3]],
     ];
 
+    // Keep published catalog IDs stable even when MySQL has consumed IDs in a rolled-back seed.
     private $ids = [];
 
-    public function up()
+    public function safeUp()
     {
-        $age = (new Query())->from('ages')->orderBy(['sort_order' => SORT_ASC, 'id' => SORT_ASC])->one($this->db);
-        if (!$age || $age['name'] !== 'Early Hominin Age') {
-            throw new RuntimeException('The first configured age must be Early Hominin Age.');
+        $this->ids = [];
+        $age = (new Query())->select('id')->from('{{%ages}}')->where(['name' => 'Early Hominin Age'])->scalar($this->db);
+        if ($age === false) {
+            throw new RuntimeException('The Early Hominin Age is missing.');
         }
 
-        $this->prepareLevelSchema();
-        $this->db->transaction(function () use ($age) {
-            // Both new level tables start empty and are populated by this transaction.
-            // If resetting an AUTO_INCREMENT fails afterward, a retry only repairs
-            // the sequences and preserves progress accumulated since the commit.
-            if ((new Query())->from('building_level_costs')->exists($this->db)) {
-                return;
-            }
-            $this->ids = [];
-            $this->clearCatalogAndProgress((int)$age['id']);
-            $items = [];
-            foreach (self::RESOURCES as $name => [$type, $description]) {
-                $items[$name] = $this->addRow('items', [
-                    'age_id' => $age['id'], 'name' => $name, 'type' => $type, 'description' => $description,
-                    'is_tradeable' => $name !== 'Knowledge',
-                    'icon_url' => $name === 'Branches' ? '/images/items/stick.png' : null,
-                ]);
-            }
-            $levels = $this->seedBuildings((int)$age['id'], $items);
-            $research = [];
-            foreach (self::RESEARCH as [$name, $parent, $slot, $cost, $target]) {
-                $research[$name] = $this->addRow('researches', [
-                    'name' => $name, 'age_id' => $age['id'], 'parent_id' => $parent ? $research[$parent] : null,
-                    'branch_slot' => $slot, 'cost_item_id' => $items['Knowledge'], 'cost_quantity' => $cost,
-                    'duration_seconds' => 2 * $cost, 'building_level_id' => $target === null ? null : ($levels[$target] ?? null),
-                    'item_id' => $target === null ? null : ($items[$target] ?? null),
-                ]);
-            }
-        });
-
-        // InnoDB ALTER implicitly commits. Seed explicit IDs in one transaction
-        // first, then align each affected sequence with its new maximum.
-        $tables = array_merge(self::PLAYER_TABLES, self::CATALOG_TABLES, ['researches']);
-        foreach (['roads', 'intersections'] as $table) {
-            if (!(new Query())->from($table)->exists($this->db)) {
-                $tables[] = $table;
-            }
-        }
-        foreach ($tables as $table) {
-            $this->execute("ALTER TABLE {{%$table}} AUTO_INCREMENT = 1");
-        }
-
-        // The API caches ID-bearing catalogs. Drop only the game catalog keys
-        // in the configured Redis database before the reset finishes.
-        if (getenv('REDIS_HOST')) {
-            $config = require __DIR__ . '/../config/redis.php';
-            $redis = Yii::createObject($config + ['connectionTimeout' => 2, 'dataTimeout' => 2]);
-            $redis->executeCommand('DEL', ['v2:buildings:all', 'v2:items:all']);
-            $redis->close();
-        }
-    }
-
-    private function prepareLevelSchema(): void
-    {
-        if (!$this->db->getTableSchema('building_levels', true)->getColumn('name')) {
-            $this->addColumn('building_levels', 'name', $this->string());
-        }
-        if (!$this->db->getTableSchema('building_level_costs', true)) {
-            $this->createTable('building_level_costs', [
-                'building_level_id' => $this->integer()->notNull(),
-                'item_id' => $this->integer()->notNull(),
-                'quantity' => $this->integer()->notNull(),
-                'PRIMARY KEY (building_level_id, item_id)',
-                'FOREIGN KEY (building_level_id) REFERENCES building_levels (id) ON DELETE CASCADE',
-                'FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE CASCADE',
+        $items = [];
+        foreach (self::RESOURCES as $name => [$type, $sprite, $description]) {
+            $items[$name] = $this->addRow('{{%items}}', [
+                'age_id' => $age,
+                'name' => $name,
+                'type' => $type,
+                'description' => $description,
+                'image_url' => self::ITEM_ART . $sprite . '.png',
             ]);
         }
-        if (!$this->db->getTableSchema('building_level_outputs', true)) {
-            $this->createTable('building_level_outputs', [
-                'building_level_id' => $this->integer()->notNull(),
-                'building_production_id' => $this->integer()->notNull(),
-                'recipe_id' => $this->integer(),
-                'quantity' => $this->integer()->notNull(),
-                'PRIMARY KEY (building_level_id, building_production_id)',
-                'FOREIGN KEY (building_level_id) REFERENCES building_levels (id) ON DELETE CASCADE',
-                'FOREIGN KEY (building_production_id) REFERENCES building_productions (id) ON DELETE CASCADE',
-                'FOREIGN KEY (recipe_id) REFERENCES item_recipes (id) ON DELETE CASCADE',
-            ]);
-        }
-    }
 
-    private function clearCatalogAndProgress(int $age): void
-    {
-        $this->delete('player_researches');
-        foreach (self::PLAYER_TABLES as $table) {
-            $this->delete($table);
-        }
-        // Roads referencing a player's intersections cascade. Map-owned intersections survive.
-        $this->delete('intersections', ['not', ['player_id' => null]]);
-        $this->update('players', ['age_id' => $age]);
-        // MySQL checks self-referencing FKs per row. Remove leaves first.
-        do {
-            $removed = $this->db->createCommand('DELETE r FROM researches r
-                LEFT JOIN researches child ON child.parent_id = r.id WHERE child.id IS NULL')->execute();
-        } while ($removed > 0);
-        if ((new Query())->from('researches')->exists($this->db)) {
-            throw new RuntimeException('Cannot replace a cyclic research graph.');
-        }
-        foreach (self::CATALOG_TABLES as $table) {
-            $this->delete($table);
+        $levels = $this->seedBuildings((int) $age, $items);
+        $studies = [];
+        foreach (self::RESEARCH as [$name, $parent, $slot, $seconds, $reward, $costs]) {
+            $primary = array_key_first($costs);
+            $study = $this->addRow('{{%researches}}', [
+                'name' => $name,
+                'age_id' => $age,
+                'parent_id' => $parent === null ? null : $studies[$parent],
+                'branch_slot' => $slot,
+                'duration_seconds' => $seconds,
+                'building_level_id' => $reward === null ? null : ($levels[$reward] ?? null),
+                'item_id' => $reward === null ? null : ($items[$reward] ?? null),
+                'cost_item_id' => $items[$primary],
+                'cost_quantity' => $costs[$primary],
+            ]);
+            $studies[$name] = $study;
+            unset($costs[$primary]);
+            foreach ($costs as $material => $quantity) {
+                $this->insert('{{%research_additional_costs}}', [
+                    'research_id' => $study, 'item_id' => $items[$material], 'quantity' => $quantity,
+                ]);
+            }
         }
     }
 
@@ -248,62 +242,65 @@ class m261217_000200_replace_catalog_with_early_hominin_age extends Migration
         return $id;
     }
 
-    private function categoryId(string $name): int
-    {
-        $id = (new Query())->from('building_categories')->select('id')->where(['name' => $name])
-            ->orderBy('id')->scalar($this->db);
-        if ($id === false) {
-            $this->insert('building_categories', ['name' => $name]);
-            $id = $this->db->getLastInsertID();
-        }
-        return (int)$id;
-    }
-
     private function seedBuildings(int $age, array $items): array
     {
-        $storage = $this->categoryId('Storage');
-        $production = $this->categoryId('Production');
+        $categories = [];
+        foreach (['Production', 'Storage', 'Housing'] as $name) {
+            $categories[$name] = $this->addRow('{{%building_categories}}', ['name' => $name]);
+        }
+
         $levels = [];
-        foreach (self::LINES as $line) {
-            $base = $line[0][0];
-            $image = $base === 'Brush Windbreak' ? '/images/buildings/lean_to.png' : '/images/buildings/casa.png';
-            $building = $this->addRow('buildings', [
-                'name' => $base, 'description' => $line[0][3] . ' Upgrades to ' . $line[1][0] . '. ' . $line[1][3],
-                'age_id' => $age, 'building_category_id' => $base === 'Brush Windbreak' ? $storage : $production,
-                'image_url' => $image, 'width' => 1, 'length' => 1,
+        foreach (self::BUILDINGS as $name => $definition) {
+            $building = $this->addRow('{{%buildings}}', [
+                'name' => $name,
+                'age_id' => $age,
+                'building_category_id' => $categories[$definition['category']],
+                'description' => $definition['description'],
+                'width' => 2,
+                'length' => 2,
+                'image_url' => self::BUILDING_ART . $definition['levels'][0][1] . '.png',
             ]);
             $productions = [];
-            foreach ($line as $index => [$name, $housing, $capacity]) {
-                $level = $this->addRow('building_levels', [
-                    'building_id' => $building, 'name' => $name, 'level' => $index + 1, 'build_time_seconds' => 30 * ($index + 1),
-                    'capacity' => $capacity, 'population_capacity' => $housing, 'population_cost' => 0, 'image_url' => $image,
+            foreach ($definition['levels'] as $index => [$levelName, $sprite, $housing, $capacity]) {
+                $level = $this->addRow('{{%building_levels}}', [
+                    'building_id' => $building,
+                    'name' => $levelName,
+                    'level' => $index + 1,
+                    'build_time_seconds' => 30 * ($index + 1),
+                    'capacity' => $capacity,
+                    'population_capacity' => $housing,
+                    'image_url' => self::BUILDING_ART . $sprite . '.png',
                 ]);
-                $levels[$name] = $level;
-                foreach (self::LEVEL_COSTS[$name] as $resource => $quantity) {
+                $levels[$levelName] = $level;
+                foreach (self::LEVEL_COSTS[$levelName] ?? [] as $resource => $quantity) {
                     $cost = ['item_id' => $items[$resource], 'quantity' => $quantity];
-                    $this->insert('building_level_costs', ['building_level_id' => $level] + $cost);
-                    // New accounts have no terrain gathering or inventory outside a storage building.
-                    // The two starter placements bootstrap production and storage.
-                    if ($index === 0 && !in_array($name, ['Brush Windbreak', 'Foraging Camp'], true)) {
-                        $this->addRow('building_construction_costs', ['building_id' => $building] + $cost);
+                    $this->insert('{{%building_level_costs}}', ['building_level_id' => $level] + $cost);
+                    // The shelter, gathering camp and storage pit can be placed with an empty inventory.
+                    if ($index === 0 && !in_array($name, ['Brush Windbreak', 'Foraging Camp', 'Storage Pit'], true)) {
+                        $this->addRow('{{%building_construction_costs}}', ['building_id' => $building] + $cost);
                     }
                 }
-                foreach (self::OUTPUTS[$name] ?? [] as $output => [$quantity, $inputs]) {
-                    if (!isset($productions[$output])) {
-                        $productions[$output] = $this->addRow('building_productions', [
-                            'building_id' => $building, 'item_id' => $items[$output], 'quantity' => $quantity,
-                            'production_time_seconds' => 60,
+                foreach (self::OUTPUTS[$levelName] ?? [] as $production => [$output, $quantity, $inputs]) {
+                    if (!isset($productions[$production])) {
+                        $this->insert('{{%building_productions}}', [
+                            'id' => $production, 'building_id' => $building, 'item_id' => $items[$output],
+                            'quantity' => $quantity, 'production_time_seconds' => 60,
                         ]);
+                        $productions[$production] = true;
                     }
                     $recipe = null;
                     if ($inputs) {
-                        $recipe = $this->addRow('item_recipes', ['item_id' => $items[$output], 'production_time_seconds' => 60]);
+                        $recipe = $this->addRow('{{%item_recipes}}', [
+                            'item_id' => $items[$output], 'production_time_seconds' => 60,
+                        ]);
                         foreach ($inputs as $input => $amount) {
-                            $this->addRow('item_recipe_inputs', ['recipe_id' => $recipe, 'input_item_id' => $items[$input], 'quantity' => $amount]);
+                            $this->addRow('{{%item_recipe_inputs}}', [
+                                'recipe_id' => $recipe, 'input_item_id' => $items[$input], 'quantity' => $amount,
+                            ]);
                         }
                     }
-                    $this->insert('building_level_outputs', [
-                        'building_level_id' => $level, 'building_production_id' => $productions[$output],
+                    $this->insert('{{%building_level_outputs}}', [
+                        'building_level_id' => $level, 'building_production_id' => $production,
                         'recipe_id' => $recipe, 'quantity' => $quantity,
                     ]);
                 }
@@ -312,8 +309,9 @@ class m261217_000200_replace_catalog_with_early_hominin_age extends Migration
         return $levels;
     }
 
-    public function down()
+    public function safeDown()
     {
-        return false; // Previous player progress and catalog IDs cannot be reconstructed.
+        // Removing the catalog would cascade into player buildings, inventories and research.
+        return false;
     }
 }

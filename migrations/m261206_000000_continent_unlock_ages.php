@@ -12,9 +12,6 @@ class m261206_000000_continent_unlock_ages extends Migration
         if (count($ages) < 2) {
             throw new RuntimeException('Continent unlocks need a starting age and at least one later age.');
         }
-        $this->addColumn('{{%players}}', 'age_id', $this->integer()->notNull()->defaultValue((int) $ages[0]));
-        $this->addForeignKey('fk_players_age', '{{%players}}', 'age_id', '{{%ages}}', 'id', 'RESTRICT', 'CASCADE');
-
         $this->createTable('{{%continent_unlocks}}', [
             'continent' => $this->string(32)->notNull(),
             'required_age_id' => $this->integer()->notNull(),
@@ -34,7 +31,5 @@ class m261206_000000_continent_unlock_ages extends Migration
     public function safeDown()
     {
         $this->dropTable('{{%continent_unlocks}}');
-        $this->dropForeignKey('fk_players_age', '{{%players}}');
-        $this->dropColumn('{{%players}}', 'age_id');
     }
 }

@@ -128,6 +128,12 @@ return [
 - Refer to the README in the `tests` directory for information specific to basic application tests.
 
 
+### CMS migrations
+
+Run `php yii migrate --interactive=0` on an empty MySQL 8 database to create the game schema and seed the starting island and Early Hominin catalog.
+
+An existing database that has applied `m261217_000800_early_hominin_item_icons` can run the same command. Yii records the two reordered migrations and preserves the existing game data. For a database partway through the old history, finish the migrations with CMS revision `961e149` before switching to the consolidated migrations.
+
 TESTING
 -------
 

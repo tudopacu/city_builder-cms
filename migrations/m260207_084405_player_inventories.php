@@ -16,6 +16,9 @@ class m260207_084405_player_inventories extends Migration
             'capacity' => $this->integer()->notNull(),
             'created_at' => $this->dateTime()->defaultExpression('CURRENT_TIMESTAMP'),
             'updated_at' => $this->dateTime(),
+            'map_id' => $this->integer()->notNull(),
+            'upgrade_capacity_limit' => $this->integer(),
+            'CONSTRAINT `fk_pi_map` FOREIGN KEY (map_id) REFERENCES {{%maps}} (id) ON DELETE CASCADE ON UPDATE CASCADE',
         ]);
 
         $this->addForeignKey(

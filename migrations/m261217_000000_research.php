@@ -6,7 +6,7 @@ class m261217_000000_research extends Migration
 {
     public function up()
     {
-        if (!$this->db->getTableSchema('researches', true)) {
+        if (!$this->db->getTableSchema('{{%researches}}', true)) {
             $this->createTable('{{%researches}}', [
                 'id' => $this->primaryKey(),
                 'name' => $this->string()->notNull(),
@@ -36,7 +36,7 @@ class m261217_000000_research extends Migration
                         AND ((building_level_id IS NOT NULL) + (item_id IS NOT NULL)) = 1))',
             ]);
         }
-        if (!$this->db->getTableSchema('player_researches', true)) {
+        if (!$this->db->getTableSchema('{{%player_researches}}', true)) {
             $this->createTable('{{%player_researches}}', [
                 'player_id' => $this->integer()->notNull(),
                 'research_id' => $this->integer()->notNull(),
@@ -51,10 +51,23 @@ class m261217_000000_research extends Migration
                 'FOREIGN KEY (next_age_id) REFERENCES {{%ages}} (id)',
             ]);
         }
+
+        if (!$this->db->getTableSchema('{{%research_additional_costs}}', true)) {
+            $this->createTable('{{%research_additional_costs}}', [
+                'research_id' => $this->integer()->notNull(),
+                'item_id' => $this->integer()->notNull(),
+                'quantity' => $this->integer()->notNull(),
+                'PRIMARY KEY (research_id, item_id)',
+                'FOREIGN KEY (research_id) REFERENCES {{%researches}} (id) ON DELETE CASCADE',
+                'FOREIGN KEY (item_id) REFERENCES {{%items}} (id)',
+                'CHECK (quantity > 0)',
+            ]);
+        }
     }
 
     public function down()
     {
+        $this->dropTable('{{%research_additional_costs}}');
         $this->dropTable('{{%player_researches}}');
         $this->dropTable('{{%researches}}');
     }

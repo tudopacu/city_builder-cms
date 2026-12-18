@@ -2,7 +2,7 @@
 
 use yii\db\Migration;
 
-class m261123_000000_foliages extends Migration
+class m250925_000100_foliages extends Migration
 {
     /**
      * {@inheritdoc}
@@ -10,7 +10,7 @@ class m261123_000000_foliages extends Migration
     public function up()
     {
         // MySQL commits DDL implicitly: guard the step so a failed run can be re-run
-        if ($this->db->getTableSchema('foliages', true) === null) {
+        if ($this->db->getTableSchema('{{%foliages}}', true) === null) {
             $this->createTable('{{%foliages}}', [
                 'id' => $this->primaryKey(),
                 'name' => $this->string()->notNull(),
@@ -26,7 +26,8 @@ class m261123_000000_foliages extends Migration
      */
     public function down()
     {
-        if ($this->db->getTableSchema('foliages', true) !== null) {
+        // A legacy installation still owns this table through its original migration.
+        if (!$this->db->getTableSchema('{{%terrains}}', true)) {
             $this->dropTable('{{%foliages}}');
         }
     }
