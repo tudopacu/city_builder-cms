@@ -49,6 +49,15 @@ class m260131_132300_building_construction_costs extends Migration
             '{{%building_construction_costs}}',
             'item_id'
         );
+
+        $this->createTable('{{%building_level_costs}}', [
+            'building_level_id' => $this->integer()->notNull(),
+            'item_id' => $this->integer()->notNull(),
+            'quantity' => $this->integer()->notNull(),
+            'PRIMARY KEY (building_level_id, item_id)',
+            'FOREIGN KEY (building_level_id) REFERENCES {{%building_levels}} (id) ON DELETE CASCADE',
+            'FOREIGN KEY (item_id) REFERENCES {{%items}} (id) ON DELETE CASCADE',
+        ]);
     }
 
     /**
@@ -56,6 +65,7 @@ class m260131_132300_building_construction_costs extends Migration
      */
     public function safeDown()
     {
+        $this->dropTable('{{%building_level_costs}}');
         $this->dropTable('{{%building_construction_costs}}');
     }
 }

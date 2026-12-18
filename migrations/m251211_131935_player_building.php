@@ -19,6 +19,12 @@ class m251211_131935_player_building extends Migration
             'y' => $this->integer()->notNull(),
             'created_at' => $this->dateTime()->defaultExpression('CURRENT_TIMESTAMP'),
             'updated_at' => $this->dateTime(),
+            'upgrade_level_id' => $this->integer(),
+            'upgrade_finishes_at' => $this->bigInteger(),
+            'upgrade_population_reserved' => $this->integer()->notNull()->defaultValue(0),
+            'INDEX idx_building_upgrade_due (upgrade_finishes_at)',
+            'FOREIGN KEY (upgrade_level_id) REFERENCES {{%building_levels}} (id)',
+            'CHECK ((upgrade_level_id IS NULL) = (upgrade_finishes_at IS NULL))',
         ]);
 
         $this->addForeignKey(
