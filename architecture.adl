@@ -13,7 +13,7 @@ System ContentCMS = {
   Property mail = "yiisoft/yii2-symfonymailer";
   Property redis = "yiisoft/yii2-redis ~2.0.8";
   Property tests = "Codeception 4 or 5 (codeception.yml, tests/). Run: vendor/bin/codecept run (AGENTS.md).";
-  Property owner = "The CMS migrations own the game schema, starting island and Early Hominin catalog.";
+  Property owner = "The CMS migrations own the game schema and its seed data.";
   Property runtime = "Apache with DocumentRoot web/ (Dockerfile). Port 80 in the container, 8080 on the host.";
   Property env = "DB_HOST, DB_NAME, DB_USER, DB_PASSWORD, REDIS_HOST, REDIS_PORT, REDIS_DATABASE, REDIS_PASSWORD, YII_ENV, YII_DEBUG, IMAGE_BASE_URL (set by infra)";
 
@@ -36,8 +36,8 @@ System ContentCMS = {
 
   Component Migrations = {
     Property path = "migrations/";
-    Property seeds = "m250925_000000 seeds the ages, m251122_090228 seeds the tiles and island, m261206_000000 seeds the continent unlocks, and m261217_000200 seeds the Early Hominin economy and research tree.";
-    Property assetPaths = "The island uses /images/maps/grass_and_water.png. The Early Hominin catalog uses /images/buildings/early_hominin/ and /images/items/early_hominin/ in city_builder-static.";
+    Property seeds = "Reference data is seeded by migrations, the same way as schema changes: the ages, the map tiles and starting island, continent unlocks, and the building, item and research catalogs.";
+    Property assetPaths = "Seeded map and catalog rows point at image paths served from city_builder-static, under /images/maps/, /images/buildings/ and /images/items/.";
     Property run = "Infra runs 'php yii migrate --interactive=0' as the migration step on deploy.";
     Port sqlOwner;
   };
